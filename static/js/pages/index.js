@@ -619,15 +619,10 @@ class ApplicantsManager {
             </svg>`;
   }
 
+  // #message lives inside the CSV upload modal, so it is invisible from every
+  // other view (e.g. the applicant modal). Use a page-level toast instead.
   showMessage(text, type) {
-    const message = document.getElementById("message");
-    message.textContent = text;
-    message.className = `message ${type}`;
-    message.style.display = "block";
-
-    setTimeout(() => {
-      message.style.display = "none";
-    }, 5000); // Extended to 5 seconds for timestamp messages
+    Notification.show(text, type, 5000);
   }
 
   initializeActionButtons() {
