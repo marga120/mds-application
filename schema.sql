@@ -645,6 +645,25 @@ BEGIN
     END IF;
 END $$;
 
+-- Migrate application_info.sent: drop the old hard-coded CHECK list of status names.
+-- Review statuses now live in status_configuration, so a status created by an admin
+-- was rejected by this constraint on databases created before it left CREATE TABLE.
+DO $$
+DECLARE
+    con RECORD;
+BEGIN
+    FOR con IN
+        SELECT c.conname
+        FROM pg_constraint c
+        JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+        WHERE c.conrelid = 'application_info'::regclass
+          AND c.contype = 'c'
+          AND a.attname = 'sent'
+    LOOP
+        EXECUTE format('ALTER TABLE application_info DROP CONSTRAINT %I', con.conname);
+    END LOOP;
+END $$;
+
 -- Default existing users without a campus to UBC-O (Super Admins remain unrestricted)
 UPDATE "user"
 SET campus = 'UBC-O'
